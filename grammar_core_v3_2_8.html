@@ -1,0 +1,1438 @@
+<!DOCTYPE html>
+<html lang="ja" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Grammar Core v3 - 英検2級＆英会話基礎</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter & Noto Sans JP -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+JP:wght@400;500;700&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'Noto Sans JP', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        .no-scrollbar::-webkit-scrollbar { display: none; }
+        .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+        * { -webkit-tap-highlight-color: transparent; }
+        @keyframes slideUp {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .animate-slide-up { animation: slideUp 0.25s ease-out forwards; }
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+        .spinner {
+            border: 3px solid rgba(255,255,255,0.2);
+            border-top-color: #ffffff;
+            border-radius: 50%;
+            width: 18px;
+            height: 18px;
+            animation: spin 0.7s linear infinite;
+        }
+    </style>
+</head>
+<body class="bg-slate-200 dark:bg-slate-950 text-slate-800 dark:text-slate-100 min-h-screen flex justify-center items-start sm:items-center sm:py-5 transition-colors duration-200">
+
+    <!-- スマホ最適化コンテナ -->
+    <div class="w-full max-w-[430px] min-h-screen sm:min-h-[820px] sm:max-h-[900px] bg-slate-50 dark:bg-slate-900 sm:rounded-[2.2rem] sm:shadow-2xl sm:border sm:border-slate-300 dark:sm:border-slate-800 flex flex-col overflow-hidden relative">
+
+        <!-- ヘッダー -->
+        <header class="px-5 pt-4 pb-3 bg-white dark:bg-slate-900 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between shrink-0 z-10">
+            <div class="flex items-center gap-2.5">
+                <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-indigo-500 to-violet-600 flex items-center justify-center text-white font-extrabold text-sm shadow-md">
+                    v3
+                </div>
+                <div>
+                    <h1 class="text-base font-bold tracking-tight text-slate-900 dark:text-white leading-none">Grammar Core v3</h1>
+                    <p class="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">英検2級＆英会話基礎・全8ステップ</p>
+                </div>
+            </div>
+            <!-- ダーク/ライトモード切替 -->
+            <button id="themeToggleBtn" aria-label="テーマ切替" class="p-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 transition">
+                <svg id="sunIcon" class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"></path></svg>
+                <svg id="moonIcon" class="w-5 h-5 hidden" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"></path></svg>
+            </button>
+        </header>
+
+        <!-- トースト通知エリア -->
+        <div id="toastContainer" class="fixed top-16 left-1/2 -translate-x-1/2 z-50 pointer-events-none w-[90%] max-w-[380px] flex flex-col gap-2"></div>
+
+        <!-- メインコンテンツ -->
+        <main id="mainScroll" class="flex-1 overflow-y-auto no-scrollbar pb-24">
+
+            <!-- ==================== タブ1: 演習する ==================== -->
+            <section id="view-practice" class="p-4 space-y-4">
+
+                <!-- 上部：横スクロール Step 1〜8 セレクター -->
+                <div class="space-y-2">
+                    <div id="stepSelector" class="flex gap-2 overflow-x-auto no-scrollbar pb-1">
+                        <!-- JSで動的生成 -->
+                    </div>
+                    <!-- 選択中ステップのタイトルバー -->
+                    <div class="flex items-center justify-between px-3 py-2 rounded-xl bg-indigo-50/80 dark:bg-indigo-950/50 border border-indigo-100 dark:border-indigo-900/60">
+                        <div class="truncate pr-2">
+                            <span id="currentStepLabel" class="text-[10px] font-bold uppercase tracking-wider text-indigo-600 dark:text-indigo-400">STEP 1</span>
+                            <p id="currentStepTitle" class="text-xs font-bold text-slate-800 dark:text-slate-100 truncate">時制・不定詞・動名詞・助動詞のコアイメージ</p>
+                        </div>
+                        <span id="currentStepBest" class="shrink-0 text-[11px] font-semibold px-2 py-0.5 rounded-full bg-white dark:bg-slate-800 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-700">
+                            最高: -
+                        </span>
+                    </div>
+                </div>
+
+                <!-- 進捗＆要復習トグルバー -->
+                <div id="quizStatusBar" class="flex items-center justify-between bg-white dark:bg-slate-800/80 px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-800">
+                    <div class="flex items-center gap-2">
+                        <span class="text-xs font-medium text-slate-500 dark:text-slate-400">問題</span>
+                        <span id="questionCounter" class="text-sm font-bold text-slate-900 dark:text-white">1 / 12</span>
+                    </div>
+                    <label class="flex items-center gap-2 cursor-pointer select-none">
+                        <span class="text-xs font-semibold text-amber-600 dark:text-amber-400 flex items-center gap-1">
+                            <svg class="w-3.5 h-3.5 fill-current" viewBox="0 0 20 20"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/></svg>
+                            要復習のみ (<span id="weakCountBadge">0</span>)
+                        </span>
+                        <div class="relative inline-flex items-center">
+                            <input type="checkbox" id="weakOnlyToggle" class="sr-only peer">
+                            <div class="w-9 h-5 bg-slate-200 peer-focus:outline-none rounded-full peer dark:bg-slate-700 peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-slate-300 after:border after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-amber-500"></div>
+                        </div>
+                    </label>
+                </div>
+
+                <!-- 問題カード -->
+                <div id="quizCard" class="bg-white dark:bg-slate-800 rounded-2xl p-5 shadow-sm border border-slate-200 dark:border-slate-700/80 space-y-4">
+                    <div class="flex items-center justify-between gap-2">
+                        <span id="qCategoryTag" class="px-2.5 py-1 rounded-md text-[11px] font-bold bg-indigo-50 dark:bg-indigo-950 text-indigo-600 dark:text-indigo-300 border border-indigo-100 dark:border-indigo-800/50 truncate">
+                            時制・完了
+                        </span>
+                        <div class="flex items-center gap-1.5 shrink-0">
+                            <button id="speakNormalBtn" title="通常速度で再生" class="p-2 rounded-xl bg-slate-100 dark:bg-slate-700 text-slate-700 dark:text-slate-200 hover:bg-indigo-600 hover:text-white transition flex items-center gap-1 text-xs font-semibold">
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.536 8.464a5 5 0 010 7.072m2.828-9.9a9 9 0 010 12.728M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z"></path></svg>
+                                <span>再生</span>
+                            </button>
+                            <button id="speakSlowBtn" title="ゆっくり再生" class="px-2.5 py-2 rounded-xl bg-slate-100 dark:bg-slate-700 text-slate-600 dark:text-slate-300 hover:bg-indigo-600 hover:text-white text-xs font-bold transition">
+                                0.7x
+                            </button>
+                            <button id="bookmarkBtn" title="要復習に登録/解除" class="p-2 rounded-xl bg-slate-100 dark:bg-slate-700 text-slate-400 hover:text-amber-500 transition">
+                                <svg id="bookmarkIcon" class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11.049 2.927c.3-.921 1.603-.921 1.902 0l1.519 4.674a1 1 0 00.95.69h4.915c.969 0 1.371 1.24.588 1.81l-3.976 2.888a1 1 0 00-.363 1.118l1.518 4.674c.3.922-.755 1.688-1.538 1.118l-3.976-2.888a1 1 0 00-1.176 0l-3.976 2.888c-.783.57-1.838-.197-1.538-1.118l1.518-4.674a1 1 0 00-.363-1.118l-3.976-2.888c-.784-.57-.38-1.81.588-1.81h4.914a1 1 0 00.951-.69l1.519-4.674z"></path></svg>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- 英文 -->
+                    <p id="questionSentence" class="text-[18px] font-semibold leading-relaxed text-slate-900 dark:text-white pt-1"></p>
+
+                    <!-- ヒント訳トグル -->
+                    <div>
+                        <button id="toggleHintBtn" class="text-xs font-medium text-slate-500 dark:text-slate-400 hover:text-indigo-500 flex items-center gap-1.5 py-1">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"></path></svg>
+                            <span id="hintBtnText">日本語訳（ヒント）を表示</span>
+                        </button>
+                        <p id="questionHint" class="hidden mt-1.5 text-sm text-slate-600 dark:text-slate-300 bg-slate-100 dark:bg-slate-700/60 p-3 rounded-xl leading-relaxed"></p>
+                    </div>
+                </div>
+
+                <!-- 4択ボタン -->
+                <div id="optionsContainer" class="grid grid-cols-1 gap-2.5"></div>
+
+                <!-- 解説カード -->
+                <div id="explanationCard" class="hidden animate-slide-up bg-white dark:bg-slate-800 rounded-2xl p-5 shadow-md border-2 border-indigo-500/40 space-y-3.5">
+                    <div class="flex items-center justify-between border-b border-slate-100 dark:border-slate-700 pb-2.5">
+                        <div id="resultBadge" class="flex items-center gap-2 font-bold text-base"></div>
+                        <span class="text-[11px] font-semibold text-slate-400">コア解説</span>
+                    </div>
+
+                    <!-- なぜその形になるのか -->
+                    <div class="bg-indigo-50/80 dark:bg-indigo-950/60 border border-indigo-100 dark:border-indigo-800/60 rounded-xl p-3.5 space-y-1">
+                        <p class="text-xs font-bold text-indigo-700 dark:text-indigo-300">💡 なぜその形になるのか</p>
+                        <p id="expLogic" class="text-xs sm:text-[13px] text-slate-700 dark:text-slate-200 leading-relaxed"></p>
+                    </div>
+
+                    <!-- 対比・混同注意 -->
+                    <div class="bg-amber-50/70 dark:bg-amber-950/30 border border-amber-200/70 dark:border-amber-800/40 rounded-xl p-3 space-y-1">
+                        <p class="text-xs font-bold text-amber-700 dark:text-amber-400">⇄ 対比・混同注意</p>
+                        <p id="expComparison" class="text-xs text-slate-700 dark:text-slate-300 leading-relaxed"></p>
+                    </div>
+
+                    <!-- 英会話での使いどころ -->
+                    <div class="bg-emerald-50/70 dark:bg-emerald-950/30 border border-emerald-200/70 dark:border-emerald-800/40 rounded-xl p-3 space-y-1">
+                        <p class="text-xs font-bold text-emerald-700 dark:text-emerald-400">🗣️ 英会話での使いどころ</p>
+                        <p id="expConversation" class="text-xs text-slate-700 dark:text-slate-300 leading-relaxed"></p>
+                    </div>
+
+                    <button id="nextQuestionBtn" class="w-full py-3.5 px-4 rounded-xl bg-indigo-600 hover:bg-indigo-700 active:scale-[0.99] text-white font-bold text-sm shadow-lg shadow-indigo-600/25 transition flex items-center justify-center gap-2">
+                        <span id="nextBtnText">次の問題へ</span>
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7l5 5m0 0l-5 5m5-5H6"></path></svg>
+                    </button>
+                </div>
+
+                <!-- リザルト画面（12問クリア後） -->
+                <div id="resultCard" class="hidden animate-slide-up bg-white dark:bg-slate-800 rounded-2xl p-6 shadow-md border border-slate-200 dark:border-slate-700 text-center space-y-5">
+                    <div id="resultIcon" class="w-16 h-16 rounded-2xl bg-indigo-100 dark:bg-indigo-900/50 text-indigo-600 dark:text-indigo-400 flex items-center justify-center mx-auto text-3xl">
+                        🎉
+                    </div>
+                    <div class="space-y-1">
+                        <p id="resultStepLabel" class="text-xs font-bold text-indigo-600 dark:text-indigo-400 uppercase tracking-wider">STEP 1 完了</p>
+                        <h2 id="resultHeadline" class="text-xl font-extrabold text-slate-900 dark:text-white">クリアおめでとうございます！</h2>
+                    </div>
+
+                    <div class="grid grid-cols-2 gap-3">
+                        <div class="bg-slate-50 dark:bg-slate-900 p-4 rounded-xl border border-slate-200 dark:border-slate-700">
+                            <p class="text-[11px] text-slate-500 dark:text-slate-400">スコア</p>
+                            <p id="resultScoreText" class="text-2xl font-extrabold text-slate-900 dark:text-white mt-1">10 / 12</p>
+                        </div>
+                        <div class="bg-slate-50 dark:bg-slate-900 p-4 rounded-xl border border-slate-200 dark:border-slate-700">
+                            <p class="text-[11px] text-slate-500 dark:text-slate-400">正答率</p>
+                            <p id="resultAccuracyText" class="text-2xl font-extrabold text-indigo-600 dark:text-indigo-400 mt-1">83%</p>
+                        </div>
+                    </div>
+
+                    <p id="resultSubMessage" class="text-xs text-slate-600 dark:text-slate-300 leading-relaxed"></p>
+
+                    <div class="space-y-2.5 pt-1">
+                        <!-- 合格時またはテスト用：次のステップへボタン -->
+                        <button id="goNextStepBtn" class="hidden w-full py-3.5 px-4 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-sm shadow-lg shadow-indigo-600/25 transition">
+                            次のステップへ進む
+                        </button>
+                        <button id="retryStepBtn" class="w-full py-3 px-4 rounded-xl bg-slate-100 dark:bg-slate-700 hover:bg-slate-200 dark:hover:bg-slate-600 text-slate-800 dark:text-white font-bold text-sm transition">
+                            もう一度挑戦する
+                        </button>
+                        <!-- 不合格時でも進めるテスト用ボタン -->
+                        <button id="forceNextStepBtn" class="hidden w-full py-2 px-3 rounded-xl text-xs font-semibold text-slate-500 dark:text-slate-400 hover:text-indigo-500 underline">
+                            （テスト用）次のステップへ進む
+                        </button>
+                    </div>
+                </div>
+
+                <!-- 問題未登録ステップのエンプティステート -->
+                <div id="emptyStepCard" class="hidden bg-white dark:bg-slate-800 rounded-2xl p-6 text-center space-y-4 border border-slate-200 dark:border-slate-700">
+                    <div class="w-14 h-14 rounded-2xl bg-indigo-100 dark:bg-indigo-900/40 text-indigo-600 dark:text-indigo-400 flex items-center justify-center mx-auto text-2xl">
+                        ✨
+                    </div>
+                    <div class="space-y-1.5">
+                        <h3 id="emptyStepTitle" class="font-bold text-base text-slate-900 dark:text-white">このステップの問題がまだありません</h3>
+                        <p class="text-xs text-slate-500 dark:text-slate-400 leading-relaxed">
+                            「データ・AI」タブでGemini APIキーを登録すれば、ボタン1つでこのステップの12問を自動生成できます。
+                        </p>
+                    </div>
+                    <button id="jumpToAiTabBtn" class="w-full py-3 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-bold shadow-md transition">
+                        「データ・AI」タブで12問を生成する
+                    </button>
+                </div>
+
+            </section>
+
+            <!-- ==================== タブ2: 進捗・分析 ==================== -->
+            <section id="view-dashboard" class="hidden p-4 space-y-4">
+                <h2 class="text-base font-bold text-slate-900 dark:text-white px-1">学習進捗・全8ステップ状況</h2>
+
+                <div class="grid grid-cols-3 gap-2.5">
+                    <div class="bg-white dark:bg-slate-800 p-3.5 rounded-2xl border border-slate-200 dark:border-slate-700 text-center">
+                        <p class="text-[11px] text-slate-500 dark:text-slate-400">総回答数</p>
+                        <p id="statTotalAnswered" class="text-xl font-extrabold text-slate-900 dark:text-white mt-1">0</p>
+                    </div>
+                    <div class="bg-white dark:bg-slate-800 p-3.5 rounded-2xl border border-slate-200 dark:border-slate-700 text-center">
+                        <p class="text-[11px] text-slate-500 dark:text-slate-400">通算正答率</p>
+                        <p id="statAccuracy" class="text-xl font-extrabold text-indigo-600 dark:text-indigo-400 mt-1">0%</p>
+                    </div>
+                    <div class="bg-white dark:bg-slate-800 p-3.5 rounded-2xl border border-slate-200 dark:border-slate-700 text-center">
+                        <p class="text-[11px] text-slate-500 dark:text-slate-400">要復習</p>
+                        <p id="statWeakCount" class="text-xl font-extrabold text-amber-500 mt-1">0</p>
+                    </div>
+                </div>
+
+                <!-- ロードマップ一覧 -->
+                <div class="bg-white dark:bg-slate-800 p-4 rounded-2xl border border-slate-200 dark:border-slate-700 space-y-3">
+                    <h3 class="text-xs font-bold text-slate-700 dark:text-slate-300">ステップ別クリア状況（合格ライン: 9/12）</h3>
+                    <div id="roadmapList" class="space-y-2.5"></div>
+                </div>
+
+                <!-- 履歴リセット -->
+                <div class="bg-white dark:bg-slate-800 p-4 rounded-2xl border border-slate-200 dark:border-slate-700 flex items-center justify-between">
+                    <div>
+                        <h4 class="text-xs font-bold text-slate-800 dark:text-slate-200">学習履歴のリセット</h4>
+                        <p class="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">スコア・解放状態・要復習を初期化</p>
+                    </div>
+                    <button id="resetProgressBtn" class="px-3 py-2 rounded-xl bg-rose-50 dark:bg-rose-950/60 text-rose-600 dark:text-rose-400 border border-rose-200 dark:border-rose-800/50 text-xs font-bold">
+                        リセット
+                    </button>
+                </div>
+                <div id="resetConfirmBox" class="hidden bg-rose-50 dark:bg-rose-950 border border-rose-200 dark:border-rose-800 p-4 rounded-2xl space-y-3">
+                    <p class="text-xs font-bold text-rose-800 dark:text-rose-200">本当にすべての学習履歴をリセットしますか？</p>
+                    <div class="flex gap-2">
+                        <button id="confirmResetYes" class="flex-1 py-2 rounded-xl bg-rose-600 text-white text-xs font-bold">削除する</button>
+                        <button id="confirmResetNo" class="flex-1 py-2 rounded-xl bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-300 text-xs font-bold border border-slate-200 dark:border-slate-700">キャンセル</button>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ==================== タブ3: データ・AI ==================== -->
+            <section id="view-data" class="hidden p-4 space-y-4">
+                <div class="px-1">
+                    <h2 class="text-base font-bold text-slate-900 dark:text-white">データ・AI問題生成</h2>
+                    <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">Gemini API連携やJSON入出力で問題を拡張できます。</p>
+                </div>
+
+                <!-- テスト用：全ステップ一括解放 -->
+                <div class="bg-indigo-50/80 dark:bg-indigo-950/50 p-4 rounded-2xl border border-indigo-200 dark:border-indigo-800/60 flex items-center justify-between gap-3">
+                    <div>
+                        <h3 class="text-xs font-bold text-indigo-800 dark:text-indigo-200">全ステップ一括解放（テスト用）</h3>
+                        <p class="text-[11px] text-indigo-600/80 dark:text-indigo-300/80 mt-0.5">Step 1〜8のロックをすべて解除します</p>
+                    </div>
+                    <button id="unlockAllStepsBtn" class="shrink-0 px-3.5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold shadow-sm transition">
+                        一括解放
+                    </button>
+                </div>
+
+                <!-- Gemini API連携設定 -->
+                <div class="bg-white dark:bg-slate-800 p-4 rounded-2xl border border-slate-200 dark:border-slate-700 space-y-3.5">
+                    <div class="flex items-center justify-between">
+                        <h3 class="text-xs font-bold text-slate-800 dark:text-slate-100 flex items-center gap-1.5">
+                            <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
+                            Gemini API 自動生成
+                        </h3>
+                        <span id="apiKeyStatusBadge" class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-slate-100 dark:bg-slate-700 text-slate-500 dark:text-slate-400">未設定</span>
+                    </div>
+
+                    <!-- APIキー入力 -->
+                    <div class="space-y-1">
+                        <label for="apiKeyInput" class="block text-[11px] font-semibold text-slate-600 dark:text-slate-400">Gemini API キー（Google AI Studio）</label>
+                        <div class="flex gap-2">
+                            <input id="apiKeyInput" type="password" placeholder="AIzaSy..." class="flex-1 px-3 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-xs font-mono focus:outline-none focus:border-indigo-500">
+                            <button id="toggleApiKeyVisBtn" type="button" class="px-3 rounded-xl bg-slate-100 dark:bg-slate-700 text-xs font-semibold text-slate-600 dark:text-slate-300">表示</button>
+                            <button id="saveApiKeyBtn" type="button" class="px-3.5 rounded-xl bg-slate-800 dark:bg-indigo-600 text-white text-xs font-bold">保存</button>
+                        </div>
+                    </div>
+
+                    <!-- モデル選択 -->
+                    <div class="space-y-1">
+                        <label for="modelSelect" class="block text-[11px] font-semibold text-slate-600 dark:text-slate-400">使用モデル</label>
+                        <select id="modelSelect" class="w-full px-3 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-xs font-semibold focus:outline-none focus:border-indigo-500">
+                            <option value="gemini-4-hydrogen" selected>gemini-4-hydrogen（無料枠・推奨）</option>
+                            <option value="gemini-3.8-flash">gemini-3.8-flash</option>
+                            <option value="custom">カスタムモデル名を入力...</option>
+                        </select>
+                        <input id="customModelInput" type="text" placeholder="例: gemini-4-hydrogen" class="hidden w-full mt-1.5 px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-xs font-mono">
+                    </div>
+
+                    <!-- 生成対象ステップ選択 -->
+                    <div class="space-y-1">
+                        <label for="aiTargetStepSelect" class="block text-[11px] font-semibold text-slate-600 dark:text-slate-400">生成するステップ（12問）</label>
+                        <select id="aiTargetStepSelect" class="w-full px-3 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-xs font-semibold focus:outline-none focus:border-indigo-500">
+                            <!-- JSで動的生成 -->
+                        </select>
+                    </div>
+
+                    <button id="generateAiQuestionsBtn" class="w-full py-3 px-4 rounded-xl bg-gradient-to-r from-indigo-600 to-violet-600 hover:from-indigo-700 hover:to-violet-700 text-white font-bold text-xs shadow-md transition flex items-center justify-center gap-2">
+                        <span id="aiBtnSpinner" class="spinner hidden"></span>
+                        <span id="aiBtnText">選択中のステップの12問をAI生成</span>
+                    </button>
+
+                    <!-- APIエラー/ステータス表示 -->
+                    <div id="aiStatusBox" class="hidden p-3 rounded-xl text-xs leading-relaxed"></div>
+                </div>
+
+                <!-- JSONインポート/エクスポート -->
+                <div class="bg-white dark:bg-slate-800 p-4 rounded-2xl border border-slate-200 dark:border-slate-700 space-y-3">
+                    <div class="flex items-center justify-between">
+                        <h3 class="text-xs font-bold text-slate-800 dark:text-slate-100">JSONデータ管理</h3>
+                        <span class="text-[11px] text-slate-500">合計 <span id="totalQuestionsCount" class="font-bold text-indigo-500">24</span> 問</span>
+                    </div>
+                    <div class="flex gap-2">
+                        <button id="copyJsonBtn" class="flex-1 py-2 rounded-xl bg-slate-100 dark:bg-slate-700 text-xs font-bold">JSONコピー</button>
+                        <button id="downloadJsonBtn" class="flex-1 py-2 rounded-xl bg-indigo-50 dark:bg-indigo-950 text-indigo-600 dark:text-indigo-300 border border-indigo-200 dark:border-indigo-800 text-xs font-bold">保存 (.json)</button>
+                    </div>
+                    <textarea id="jsonInputArea" rows="4" placeholder='ここに問題配列JSONを貼り付けて読み込み...' class="w-full p-3 rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-xs font-mono focus:outline-none focus:border-indigo-500"></textarea>
+                    <button id="importJsonBtn" class="w-full py-2.5 rounded-xl bg-slate-800 dark:bg-slate-700 hover:bg-slate-700 text-white text-xs font-bold">
+                        JSONを読み込んで追加・上書き
+                    </button>
+                </div>
+            </section>
+        </main>
+
+        <!-- 下部固定ナビゲーション（3タブ） -->
+        <nav class="absolute bottom-0 left-0 right-0 bg-white/95 dark:bg-slate-900/95 backdrop-blur-md border-t border-slate-200 dark:border-slate-800 px-4 py-2 flex justify-around items-center z-20">
+            <button data-target="view-practice" class="nav-btn active flex flex-col items-center gap-1 py-1 px-5 rounded-xl text-indigo-600 dark:text-indigo-400 font-bold transition">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"></path></svg>
+                <span class="text-[10px]">演習する</span>
+            </button>
+            <button data-target="view-dashboard" class="nav-btn flex flex-col items-center gap-1 py-1 px-5 rounded-xl text-slate-400 dark:text-slate-500 font-medium transition">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"></path></svg>
+                <span class="text-[10px]">進捗・分析</span>
+            </button>
+            <button data-target="view-data" class="nav-btn flex flex-col items-center gap-1 py-1 px-5 rounded-xl text-slate-400 dark:text-slate-500 font-medium transition">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"></path></svg>
+                <span class="text-[10px]">データ・AI</span>
+            </button>
+        </nav>
+    </div>
+
+    <script>
+        /**
+         * ============================================================================
+         * 1. 全8ステップ定義 & 安全なストレージラッパー（iFrameサンドボックス対応）
+         * ============================================================================
+         */
+        const STEPS_META = [
+            { step: 1, title: "時制・不定詞・動名詞・助動詞のコアイメージ" },
+            { step: 2, title: "「時間の幅と完了」の徹底攻略（現在完了・過去完了・進行形）" },
+            { step: 3, title: "「心の距離と確信度」を伝える助動詞（助動詞+have p.p.等）" },
+            { step: 4, title: "「後ろから説明する」関係代名詞・関係副詞" },
+            { step: 5, title: "「一息で状況を伝える」分詞・分詞構文" },
+            { step: 6, title: "「もし〜だったら」仮定法のリアルな感覚" },
+            { step: 7, title: "「微妙なニュアンスと論理」比較・接続詞" },
+            { step: 8, title: "「英会話で差がつく」動詞の語法・句動詞・受動態" }
+        ];
+
+        const memoryStorage = {};
+        const SafeStorage = {
+            get(key) {
+                try {
+                    return window.localStorage.getItem(key);
+                } catch (e) {
+                    return memoryStorage[key] || null;
+                }
+            },
+            set(key, value) {
+                memoryStorage[key] = value;
+                try {
+                    window.localStorage.setItem(key, value);
+                } catch (e) {
+                    // iframe sandboxでブロックされてもインメモリで動作継続
+                }
+            }
+        };
+
+        /**
+         * ============================================================================
+         * 2. 初期収録問題データ（Step 1: 12問 / Step 2: 12問 = 計24問）
+         * ============================================================================
+         */
+        const DEFAULT_QUESTIONS = [
+            // --- STEP 1 ---
+            {
+                step: 1, category: "動名詞・不定詞",
+                question: "I clearly remember ___ the front door before I left home.",
+                hint: "家を出る前に玄関のドアに鍵をかけたことをはっきり覚えている。",
+                choices: ["locking", "to lock", "lock", "locked"], answerIndex: 0,
+                explanation: "動名詞（-ing）は「すでに起きた過去の出来事」を頭の中で再生するイメージです。今朝の鍵かけという過去の事実を覚えているため locking を使います。",
+                comparison: "remember locking（かけたことを覚えている） vs remember to lock（これから忘れずに鍵をかける）",
+                conversationTip: "「あ、鍵かけたっけ？」と確認されたときに 'Yes, I remember locking it.' と即答できる超頻出フレーズです。"
+            },
+            {
+                step: 1, category: "動名詞・不定詞",
+                question: "On my way to the station, I stopped ___ a cup of coffee.",
+                hint: "駅へ向かう途中で、コーヒーを1杯買うために立ち止まった。",
+                choices: ["to buy", "buying", "buy", "bought"], answerIndex: 0,
+                explanation: "ここでの stop は「歩みを止める」で、後ろに目的を表す to不定詞（〜するために）が続きます。",
+                comparison: "stop to buy（買うために立ち止まる） vs stop buying（買うこと自体をやめる）",
+                conversationTip: "'Sorry I'm late, I stopped to grab a coffee.' のように日常の言い訳や行動説明でよく使います。"
+            },
+            {
+                step: 1, category: "動名詞・不定詞",
+                question: "The printer isn't working. Why don't you try ___ it off and on again?",
+                hint: "プリンターが動かないの？試しに電源を切って入れ直してみたら？",
+                choices: ["turning", "to turn", "turn", "turned"], answerIndex: 0,
+                explanation: "try + -ing は「解決策として試しにやってみる」という軽い実験・試行のニュアンスを表します。",
+                comparison: "try turning（試しに切ってみる） vs try to turn（難しいけれど切ろうと努力する）",
+                conversationTip: "相手にアドバイスするとき 'Try restarting it.' / 'Try calling him.' とカジュアルに提案できます。"
+            },
+            {
+                step: 1, category: "動名詞・不定詞",
+                question: "I'm really looking forward to ___ you at the conference next week.",
+                hint: "来週の会議でお会いできるのを本当に楽しみにしています。",
+                choices: ["seeing", "see", "saw", "seen"], answerIndex: 0,
+                explanation: "look forward to の「to」は不定詞ではなく方向を示す前置詞なので、後ろには名詞または動名詞（-ing）を置きます。",
+                comparison: "look forward to -ing（〜を心待ちにする） ※toの後ろ＝常に原形ではない！",
+                conversationTip: "ビジネスメールでも会話の別れ際でもそのまま使える鉄板の結び文句です。"
+            },
+            {
+                step: 1, category: "動名詞・不定詞",
+                question: "Don't forget ___ your umbrella when you get off the train.",
+                hint: "電車を降りるときに、傘を持っていくのを忘れないでね。",
+                choices: ["to take", "taking", "take", "taken"], answerIndex: 0,
+                explanation: "これから先に行う行動（傘を持っていくこと）を念押ししているため、未来志向の to不定詞を使います。",
+                comparison: "forget to take（これから持っていくのを忘れる） vs forget taking（過去に持っていったことを忘れる）",
+                conversationTip: "家族や同僚への声かけ 'Don't forget to text me.' とセットで口に馴染ませましょう。"
+            },
+            {
+                step: 1, category: "時制のコア",
+                question: "I ___ my keys! I can't find them anywhere in my bag.",
+                hint: "鍵をなくしてしまった！カバンのどこを探しても見つからない。",
+                choices: ["have lost", "lost", "was losing", "had lost"], answerIndex: 0,
+                explanation: "現在完了形（have + 過去分詞）のコアは「過去と現在のつながり」。なくした結果「今も手元にない」ことに焦点があります。",
+                comparison: "have lost（なくして今も無い） vs lost（過去になくした＝今は見つかったかも）",
+                conversationTip: "トラブルが起きた直後に 'I've lost my phone!' と使うと、今の切羽詰まった状況が伝わります。"
+            },
+            {
+                step: 1, category: "時制のコア",
+                question: "My grandfather ___ in Tokyo for ten years when he was young.",
+                hint: "祖父は若い頃、東京に10年間住んでいた。",
+                choices: ["lived", "has lived", "was living", "lives"], answerIndex: 0,
+                explanation: "when he was young（若い頃）と過去の一時点に限定されており、今は住んでいないため過去形を使います。",
+                comparison: "lived（過去で完結した事実） vs has lived（過去から今までずっと住んでいる）",
+                conversationTip: "昔の思い出話や経歴の「終わった期間」を話すときは、for ten years があっても過去形です。"
+            },
+            {
+                step: 1, category: "助動詞のコア",
+                question: "You look exhausted. You ___ go to bed early tonight.",
+                hint: "すごく疲れているみたいだね。今夜は早く寝たほうがいいよ。",
+                choices: ["should", "must", "would", "might"], answerIndex: 0,
+                explanation: "should は相手を気遣う「〜したほうがいいよ（自然な提案・助言）」の柔らかいニュアンスです。",
+                comparison: "should（アドバイス・〜すべき） vs must（強い義務・〜しなければならない）",
+                conversationTip: "友達や同僚を気づかう 'You should take a break.' は英会話の定番です。"
+            },
+            {
+                step: 1, category: "助動詞のコア",
+                question: "She didn't answer her phone. She ___ be in a meeting.",
+                hint: "彼女は電話に出なかった。会議中なのかもしれない（きっと会議中だ）。",
+                choices: ["must", "can", "should", "need"], answerIndex: 0,
+                explanation: "推量の must は「状況から見て9割方〜に違いない」という強い確信を表します。",
+                comparison: "must be（〜に違いない） vs might be（〜かもしれない・確率低め）",
+                conversationTip: "理由を推測するとき 'Oh, he must be busy.' のようにネイティブが頻繁に使います。"
+            },
+            {
+                step: 1, category: "動名詞・不定詞",
+                question: "We really enjoyed ___ to local people during our trip to Kyoto.",
+                hint: "京都旅行の間、地元の人々と話すのを本当に楽しんだ。",
+                choices: ["talking", "to talk", "talk", "talked"], answerIndex: 0,
+                explanation: "enjoy は「今まさに体験しているリアルな行為」を味わう動詞なので、目的語には動名詞（-ing）しかとりません。",
+                comparison: "enjoy -ing（〜を楽しむ） vs want / hope / decide to（これからの願望・決意）",
+                conversationTip: "'I enjoyed talking with you!' は会話の終わりに最高の印象を残すフレーズです。"
+            },
+            {
+                step: 1, category: "前置詞・接続詞",
+                question: "The flight was delayed ___ the heavy snowstorm.",
+                hint: "激しい吹雪のため、その便は遅延した。",
+                choices: ["because of", "because", "although", "while"], answerIndex: 0,
+                explanation: "空欄の後ろが名詞句（the heavy snowstorm）だけで S+V がないため、前置詞句の because of を使います。",
+                comparison: "because of + 名詞句 vs because + 主語 + 動詞",
+                conversationTip: "理由を一言で言いたいとき 'Because of the traffic!' と名詞だけで返せるので便利です。"
+            },
+            {
+                step: 1, category: "時制・前置詞",
+                question: "I've been studying English ___ about two years.",
+                hint: "私は約2年間ずっと英語を勉強している。",
+                choices: ["for", "since", "during", "while"], answerIndex: 0,
+                explanation: "about two years という「時間の長さ・幅」を表すため for を使います。",
+                comparison: "for + 時間の長さ（2 years） vs since + 起点（2024 / last year）",
+                conversationTip: "自己紹介や学習歴を聞かれたときの 'For about two years.' は即座に出したい表現です。"
+            },
+
+            // --- STEP 2 ---
+            {
+                step: 2, category: "現在完了進行形",
+                question: "You're soaked! ___ you ___ in the rain?",
+                hint: "びしょ濡れじゃないか！雨の中を走っていたの？",
+                choices: ["Have / been running", "Did / run", "Had / run", "Are / run"], answerIndex: 0,
+                explanation: "「今びしょ濡れ」という現在の状態の原因となっている、直前までの継続行為を表すため現在完了進行形を使います。",
+                comparison: "Have you been running?（直前までずっと走っていた？） vs Did you run?（過去に走った事実のみ）",
+                conversationTip: "相手の様子を見て 'Have you been crying?' 'Have you been working out?' と聞く定番パターンです。"
+            },
+            {
+                step: 2, category: "現在完了形（継続）",
+                question: "I ___ him since we graduated from college.",
+                hint: "大学を卒業して以来、彼とはずっと会っていない（連絡を取っていない）。",
+                choices: ["haven't seen", "didn't see", "wasn't seeing", "hadn't seen"], answerIndex: 0,
+                explanation: "since + 過去の起点 がある場合、その時点から「現在に至るまでずっと」つながる現在完了形を使います。",
+                comparison: "haven't seen（ずっと会えていない） vs didn't see（過去のある時に見かけなかった）",
+                conversationTip: "久しぶりの再会で 'I haven't seen you in ages!' とセットで使える表現です。"
+            },
+            {
+                step: 2, category: "過去完了形（大過去）",
+                question: "When I arrived at the theater, the movie ___ already ___.",
+                hint: "私が映画館に着いたとき、映画はすでに始まっていた。",
+                choices: ["had / started", "has / started", "was / starting", "did / start"], answerIndex: 0,
+                explanation: "「着いた（過去）」という基準点よりさらに前の出来事（大過去）を示すため、had + 過去分詞を使います。",
+                comparison: "had started（着く前に始まっていた） vs started（着いた直後に始まった）",
+                conversationTip: "過去のエピソードで時間の前後関係をはっきりさせたいときに必須のテクニックです。"
+            },
+            {
+                step: 2, category: "現在完了進行形",
+                question: "Sorry I'm late. How long ___ you ___ here?",
+                hint: "遅れてごめん。ここでどれくらい待っていたの？",
+                choices: ["have / been waiting", "do / wait", "did / wait", "are / waited"], answerIndex: 0,
+                explanation: "過去から今までずっと「待つ」という動作が続いていることを聞くため、現在完了進行形が最も自然です。",
+                comparison: "How long have you been waiting?（ずっと待っていた？） vs How long did you wait?（もう待ち終わった後）",
+                conversationTip: "待ち合わせに遅れたときの第一声 'Have you been waiting long?' は丸ごと覚えておくと便利です。"
+            },
+            {
+                step: 2, category: "現在完了 vs 過去形",
+                question: "I ___ to Okinawa three times in my life.",
+                hint: "私は人生で3回沖縄に行ったことがある。",
+                choices: ["have been", "went", "have gone", "was going"], answerIndex: 0,
+                explanation: "「〜へ行ったことがある」という経験は have been to を使います。have gone to は「行ってしまって今ここにいない」意味になります。",
+                comparison: "have been to（行ったことがある・経験） vs have gone to（行ってしまって今不在）",
+                conversationTip: "旅行の話で 'I've been to Kyoto twice.' のように超頻出します。"
+            },
+            {
+                step: 2, category: "状態動詞の現在完了",
+                question: "We ___ each other for over ten years.",
+                hint: "私たちは10年以上も前からの知り合いだ。",
+                choices: ["have known", "have been knowing", "knew", "are knowing"], answerIndex: 0,
+                explanation: "know（知っている）は状態を表す動詞のため進行形にしません。継続でも単純な現在完了形 have known を使います。",
+                comparison: "have known（状態動詞＝完了形） vs have been waiting（動作動詞＝完了進行形）",
+                conversationTip: "'How long have you known each other?' は友達同士の関係を聞く定番の質問です。"
+            },
+            {
+                step: 2, category: "過去完了形（経験・継続）",
+                question: "She was nervous because she ___ never ___ abroad before.",
+                hint: "彼女はそれまで一度も海外へ行ったことがなかったので緊張していた。",
+                choices: ["had / been", "has / been", "was / been", "did / go"], answerIndex: 0,
+                explanation: "基準点が was（過去）なので、それ以前の経験を表すときは現在完了ではなく過去完了（had never been）にします。",
+                comparison: "had never been（その時点まで一度も） vs has never been（今まで一度も）",
+                conversationTip: "過去の体験談を語るときに 'I'd never seen that before!' と驚きのニュアンスを出せます。"
+            },
+            {
+                step: 2, category: "現在完了形（完了）",
+                question: "Have you finished your report ___?",
+                hint: "もうレポートは終わりましたか？",
+                choices: ["yet", "already", "still", "since"], answerIndex: 0,
+                explanation: "現在完了形の疑問文や否定文で「もう（まだ）」を表すときは、文末に yet を置きます。",
+                comparison: "yet（疑問文・否定文の文末） vs already（肯定文・または驚きを表す疑問文）",
+                conversationTip: "'Not yet.'（まだです） / 'Have you eaten yet?'（もう食べた？）は毎日のように使います。"
+            },
+            {
+                step: 2, category: "現在完了形（結果）",
+                question: "Tom isn't here right now. He ___ to the bank.",
+                hint: "トムは今ここにいません。銀行へ行ってしまいました。",
+                choices: ["has gone", "has been", "goes", "was going"], answerIndex: 0,
+                explanation: "「行ってしまって、今ここにいない」という現在の状況（結果）を伝えるため has gone to を使います。",
+                comparison: "has gone to（行ってしまって今不在） vs has been to（行って戻ってきた経験）",
+                conversationTip: "職場で誰かを探されたとき 'He's gone to lunch.' と自然に答えられます。"
+            },
+            {
+                step: 2, category: "過去進行形 vs 過去完了",
+                question: "I ___ TV when the phone rang last night.",
+                hint: "昨晩電話が鳴ったとき、私はテレビを見ていた。",
+                choices: ["was watching", "have watched", "had watched", "watched"], answerIndex: 0,
+                explanation: "過去のある瞬間（電話が鳴ったとき）に進行中だった動作の背景を表すため、過去進行形 was watching を使います。",
+                comparison: "was watching（鳴った最中に見ていた） vs watched（鳴った後に見始めた）",
+                conversationTip: "'I was just about to leave when you called.' のように話の切り出しでよく使われます。"
+            },
+            {
+                step: 2, category: "現在完了（経験）",
+                question: "This is the best pasta I ___ ever ___.",
+                hint: "これは私が今まで食べた中で最高のパスタだ。",
+                choices: ["have / eaten", "had / eaten", "did / eat", "am / eating"], answerIndex: 0,
+                explanation: "最上級（the best）＋「今までの人生で」という経験を続ける定番パターンで、現在完了形を使います。",
+                comparison: "the best ~ I've ever eaten（人生で一番） vs the best ~ I ate yesterday（昨日食べた中で一番）",
+                conversationTip: "美味しいものを食べたときの 'That's the best coffee I've ever had!' は会話が弾む表現です。"
+            },
+            {
+                step: 2, category: "sinceのルール",
+                question: "A lot has changed since I last ___ this town.",
+                hint: "前回この街を訪れてから、たくさんのことが変わった。",
+                choices: ["visited", "have visited", "had visited", "visit"], answerIndex: 0,
+                explanation: "since の後ろは「過去の起点（いつから）」を示す節なので、動詞は過去形（visited）を使います。主節が現在完了形です。",
+                comparison: "A lot has changed（現在完了） + since I visited（過去形）",
+                conversationTip: "久しぶりの場所や人に会ったときの 'It's been a while since we last met.' と同じ型です。"
+            }
+        ];
+
+        /**
+         * ============================================================================
+         * 3. アプリケーション状態管理
+         * ============================================================================
+         */
+        const STORAGE_KEYS = {
+            QUESTIONS: "gc_v3_questions",
+            STATE: "gc_v3_state",
+            API_KEY: "gc_v3_apikey",
+            MODEL: "gc_v3_model",
+            THEME: "gc_v3_theme"
+        };
+
+        let allQuestions = [];
+        let appState = {
+            activeStep: 1,
+            unlockedSteps: [1],
+            bestScores: {},        // { 1: 10, 2: 8 }
+            totalAnswered: 0,
+            totalCorrect: 0,
+            weakIds: []            // "step_questionHash" or numeric index key
+        };
+
+        let currentStepQuestions = [];
+        let quizIndex = 0;
+        let sessionCorrect = 0;
+        let weakOnly = false;
+        let isAnswered = false;
+
+        function getQuestionKey(q) {
+            return `${q.step}::${q.question.slice(0, 32)}`;
+        }
+
+        function loadAll() {
+            // Theme
+            const savedTheme = SafeStorage.get(STORAGE_KEYS.THEME);
+            if (savedTheme === 'light') {
+                document.documentElement.classList.remove('dark');
+                document.getElementById('sunIcon').classList.add('hidden');
+                document.getElementById('moonIcon').classList.remove('hidden');
+            }
+
+            // Questions
+            try {
+                const rawQ = SafeStorage.get(STORAGE_KEYS.QUESTIONS);
+                allQuestions = rawQ ? JSON.parse(rawQ) : [...DEFAULT_QUESTIONS];
+            } catch (e) {
+                allQuestions = [...DEFAULT_QUESTIONS];
+            }
+
+            // State
+            try {
+                const rawS = SafeStorage.get(STORAGE_KEYS.STATE);
+                if (rawS) {
+                    appState = { ...appState, ...JSON.parse(rawS) };
+                }
+            } catch (e) {
+                // fallback
+            }
+
+            // API Key & Model
+            const savedKey = SafeStorage.get(STORAGE_KEYS.API_KEY) || "";
+            const keyInput = document.getElementById('apiKeyInput');
+            if (keyInput) keyInput.value = savedKey;
+            updateApiKeyBadge(savedKey);
+
+            const savedModel = SafeStorage.get(STORAGE_KEYS.MODEL) || "gemini-4-hydrogen";
+            const modelSelect = document.getElementById('modelSelect');
+            if (savedModel === "gemini-4-hydrogen" || savedModel === "gemini-3.8-flash") {
+                modelSelect.value = savedModel;
+            } else {
+                modelSelect.value = "custom";
+                document.getElementById('customModelInput').classList.remove('hidden');
+                document.getElementById('customModelInput').value = savedModel;
+            }
+        }
+
+        function saveState() {
+            SafeStorage.set(STORAGE_KEYS.STATE, JSON.stringify(appState));
+        }
+
+        function saveQuestions() {
+            SafeStorage.set(STORAGE_KEYS.QUESTIONS, JSON.stringify(allQuestions));
+            document.getElementById('totalQuestionsCount').textContent = allQuestions.length;
+        }
+
+        function updateApiKeyBadge(key) {
+            const badge = document.getElementById('apiKeyStatusBadge');
+            if (key && key.trim().length > 10) {
+                badge.textContent = "設定済み";
+                badge.className = "text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-100 dark:bg-emerald-950 text-emerald-700 dark:text-emerald-400";
+            } else {
+                badge.textContent = "未設定";
+                badge.className = "text-[10px] font-bold px-2 py-0.5 rounded-full bg-slate-100 dark:bg-slate-700 text-slate-500 dark:text-slate-400";
+            }
+        }
+
+        /**
+         * ============================================================================
+         * 4. UIレンダリング（ステップセレクター・問題・結果・ダッシュボード）
+         * ============================================================================
+         */
+        function renderStepSelector() {
+            const container = document.getElementById('stepSelector');
+            container.innerHTML = "";
+
+            STEPS_META.forEach(meta => {
+                const isUnlocked = appState.unlockedSteps.includes(meta.step);
+                const isActive = (appState.activeStep === meta.step);
+                const qCount = allQuestions.filter(q => q.step === meta.step).length;
+
+                const btn = document.createElement('button');
+                btn.className = `shrink-0 px-3.5 py-2 rounded-xl text-xs font-bold border transition flex items-center gap-1.5 ${
+                    isActive
+                        ? "bg-indigo-600 text-white border-indigo-600 shadow-md"
+                        : isUnlocked
+                            ? "bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 border-slate-200 dark:border-slate-700 hover:border-indigo-400"
+                            : "bg-slate-100 dark:bg-slate-800/40 text-slate-400 dark:text-slate-500 border-slate-200/60 dark:border-slate-800 opacity-70"
+                }`;
+                btn.innerHTML = `
+                    <span>Step ${meta.step}</span>
+                    ${!isUnlocked ? `<svg class="w-3 h-3" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M5 9V7a5 5 0 0110 0v2a2 2 0 012 2v5a2 2 0 01-2 2H5a2 2 0 01-2-2v-5a2 2 0 012-2zm8-2v2H7V7a3 3 0 016 0z" clip-rule="evenodd"/></svg>` : (qCount > 0 ? "" : `<span class="text-[9px] px-1 rounded bg-slate-200 dark:bg-slate-700 text-slate-500">未</span>`)}
+                `;
+
+                btn.addEventListener('click', () => {
+                    if (!isUnlocked) {
+                        showToast(`Step ${meta.step} はまだロックされています。前のステップを9問以上正解するか、「データ・AI」で一括解放してください。`, "amber");
+                        return;
+                    }
+                    switchToStep(meta.step);
+                });
+
+                container.appendChild(btn);
+            });
+
+            // 現在のステップヘッダー更新
+            const curMeta = STEPS_META.find(m => m.step === appState.activeStep);
+            document.getElementById('currentStepLabel').textContent = `STEP ${appState.activeStep}`;
+            document.getElementById('currentStepTitle').textContent = curMeta ? curMeta.title : "";
+            const best = appState.bestScores[appState.activeStep];
+            document.getElementById('currentStepBest').textContent = best !== undefined ? `最高: ${best}/12` : "最高: -";
+        }
+
+        function switchToStep(stepNum) {
+            appState.activeStep = stepNum;
+            saveState();
+
+            // ステップ切替時は必ず「要復習のみ」を安全にOFFにする
+            weakOnly = false;
+            document.getElementById('weakOnlyToggle').checked = false;
+            quizIndex = 0;
+            sessionCorrect = 0;
+
+            renderStepSelector();
+            buildCurrentStepList();
+            renderQuizView();
+            document.getElementById('mainScroll').scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function buildCurrentStepList() {
+            const stepQs = allQuestions.filter(q => q.step === appState.activeStep);
+            if (weakOnly) {
+                currentStepQuestions = stepQs.filter(q => appState.weakIds.includes(getQuestionKey(q)));
+            } else {
+                currentStepQuestions = stepQs;
+            }
+            const weakInStep = stepQs.filter(q => appState.weakIds.includes(getQuestionKey(q))).length;
+            document.getElementById('weakCountBadge').textContent = weakInStep;
+        }
+
+        function renderQuizView() {
+            const statusBar = document.getElementById('quizStatusBar');
+            const quizCard = document.getElementById('quizCard');
+            const optionsContainer = document.getElementById('optionsContainer');
+            const explanationCard = document.getElementById('explanationCard');
+            const resultCard = document.getElementById('resultCard');
+            const emptyStepCard = document.getElementById('emptyStepCard');
+
+            explanationCard.classList.add('hidden');
+            resultCard.classList.add('hidden');
+            emptyStepCard.classList.add('hidden');
+            isAnswered = false;
+
+            if (currentStepQuestions.length === 0) {
+                statusBar.classList.add('hidden');
+                quizCard.classList.add('hidden');
+                optionsContainer.classList.add('hidden');
+                emptyStepCard.classList.remove('hidden');
+                const meta = STEPS_META.find(m => m.step === appState.activeStep);
+                document.getElementById('emptyStepTitle').textContent = `Step ${appState.activeStep} の問題がまだありません`;
+                return;
+            }
+
+            if (quizIndex >= currentStepQuestions.length) {
+                showResultScreen();
+                return;
+            }
+
+            statusBar.classList.remove('hidden');
+            quizCard.classList.remove('hidden');
+            optionsContainer.classList.remove('hidden');
+
+            const q = currentStepQuestions[quizIndex];
+            document.getElementById('questionCounter').textContent = `${quizIndex + 1} / ${currentStepQuestions.length}`;
+            document.getElementById('qCategoryTag').textContent = q.category || "文法";
+
+            const formattedQ = q.question.replace(
+                /___/g,
+                '<span id="blankSlot" class="inline-block min-w-[68px] text-center border-b-2 border-indigo-500 px-2 mx-0.5 text-indigo-500 dark:text-indigo-400 font-bold">_____</span>'
+            );
+            document.getElementById('questionSentence').innerHTML = formattedQ;
+
+            const hintEl = document.getElementById('questionHint');
+            hintEl.textContent = q.hint || "";
+            hintEl.classList.add('hidden');
+            document.getElementById('hintBtnText').textContent = "日本語訳（ヒント）を表示";
+
+            updateBookmarkIcon(getQuestionKey(q));
+
+            // 選択肢シャッフル（answerIndexを保持）
+            const indexedChoices = q.choices.map((text, origIdx) => ({ text, isCorrect: origIdx === q.answerIndex }));
+            indexedChoices.sort(() => Math.random() - 0.5);
+
+            optionsContainer.innerHTML = "";
+            indexedChoices.forEach((item, i) => {
+                const btn = document.createElement('button');
+                btn.className = "option-btn w-full text-left px-4 py-3.5 rounded-xl bg-white dark:bg-slate-800 border-2 border-slate-200 dark:border-slate-700 hover:border-indigo-500 active:scale-[0.99] font-semibold text-[15px] text-slate-800 dark:text-slate-100 transition flex items-center justify-between shadow-sm";
+                btn.dataset.correct = item.isCorrect ? "1" : "0";
+                btn.innerHTML = `
+                    <span class="flex items-center gap-3">
+                        <span class="w-6 h-6 rounded-lg bg-slate-100 dark:bg-slate-700 text-slate-500 dark:text-slate-400 text-xs font-bold flex items-center justify-center">${String.fromCharCode(65 + i)}</span>
+                        <span>${item.text}</span>
+                    </span>
+                    <span class="status-icon"></span>
+                `;
+                btn.addEventListener('click', () => handleAnswer(item, btn, q));
+                optionsContainer.appendChild(btn);
+            });
+        }
+
+        function handleAnswer(selectedItem, clickedBtn, q) {
+            if (isAnswered) return;
+            isAnswered = true;
+
+            const correctText = q.choices[q.answerIndex];
+            const isCorrect = selectedItem.isCorrect;
+
+            // 空欄に正解挿入
+            const blankSlot = document.getElementById('blankSlot');
+            if (blankSlot) {
+                blankSlot.textContent = correctText;
+                blankSlot.className = isCorrect
+                    ? "inline-block border-b-2 border-emerald-500 px-2 mx-0.5 text-emerald-600 dark:text-emerald-400 font-bold"
+                    : "inline-block border-b-2 border-rose-500 px-2 mx-0.5 text-indigo-600 dark:text-indigo-400 font-bold";
+            }
+
+            // ヒント自動表示
+            document.getElementById('questionHint').classList.remove('hidden');
+            document.getElementById('hintBtnText').textContent = "日本語訳";
+
+            // 選択肢ハイライト
+            document.querySelectorAll('.option-btn').forEach(btn => {
+                btn.disabled = true;
+                const iconSpan = btn.querySelector('.status-icon');
+                if (btn.dataset.correct === "1") {
+                    btn.classList.remove('border-slate-200', 'dark:border-slate-700', 'bg-white', 'dark:bg-slate-800');
+                    btn.classList.add('border-emerald-500', 'bg-emerald-50', 'dark:bg-emerald-950/60', 'text-emerald-900', 'dark:text-emerald-100');
+                    iconSpan.innerHTML = `<svg class="w-5 h-5 text-emerald-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/></svg>`;
+                } else if (btn === clickedBtn && !isCorrect) {
+                    btn.classList.remove('border-slate-200', 'dark:border-slate-700', 'bg-white', 'dark:bg-slate-800');
+                    btn.classList.add('border-rose-500', 'bg-rose-50', 'dark:bg-rose-950/60', 'text-rose-900', 'dark:text-rose-100');
+                    iconSpan.innerHTML = `<svg class="w-5 h-5 text-rose-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M6 18L18 6M6 6l12 12"/></svg>`;
+                } else {
+                    btn.classList.add('opacity-50');
+                }
+            });
+
+            // 集計更新
+            appState.totalAnswered += 1;
+            const qKey = getQuestionKey(q);
+            if (isCorrect) {
+                appState.totalCorrect += 1;
+                sessionCorrect += 1;
+            } else {
+                if (!appState.weakIds.includes(qKey)) {
+                    appState.weakIds.push(qKey);
+                    updateBookmarkIcon(qKey);
+                    showToast("「要復習」に自動登録しました", "amber");
+                }
+            }
+            saveState();
+            buildCurrentStepList(); // 要復習バッジ更新
+
+            // 解説セット
+            document.getElementById('resultBadge').innerHTML = isCorrect
+                ? `<span class="text-emerald-500">✓ 正解！</span>`
+                : `<span class="text-rose-500">✕ 不正解（正解: ${correctText}）</span>`;
+            document.getElementById('expLogic').textContent = q.explanation || "";
+            document.getElementById('expComparison').textContent = q.comparison || "";
+            document.getElementById('expConversation').textContent = q.conversationTip || "";
+
+            const isLast = (quizIndex + 1 >= currentStepQuestions.length);
+            document.getElementById('nextBtnText').textContent = isLast ? "結果を見る" : "次の問題へ";
+
+            const expCard = document.getElementById('explanationCard');
+            expCard.classList.remove('hidden');
+            setTimeout(() => expCard.scrollIntoView({ behavior: 'smooth', block: 'nearest' }), 80);
+        }
+
+        function showResultScreen() {
+            document.getElementById('quizStatusBar').classList.add('hidden');
+            document.getElementById('quizCard').classList.add('hidden');
+            document.getElementById('optionsContainer').classList.add('hidden');
+            document.getElementById('explanationCard').classList.add('hidden');
+
+            const resultCard = document.getElementById('resultCard');
+            resultCard.classList.remove('hidden');
+
+            const total = currentStepQuestions.length;
+            const pct = total > 0 ? Math.round((sessionCorrect / total) * 100) : 0;
+            const passed = (!weakOnly && total >= 12 && sessionCorrect >= 9) || (!weakOnly && pct >= 75);
+            const nextStep = appState.activeStep + 1;
+            const hasNextStep = nextStep <= 8;
+
+            // 最高スコア更新（通常モード時）
+            if (!weakOnly) {
+                const prevBest = appState.bestScores[appState.activeStep] || 0;
+                if (sessionCorrect > prevBest) {
+                    appState.bestScores[appState.activeStep] = sessionCorrect;
+                }
+                if (passed && hasNextStep && !appState.unlockedSteps.includes(nextStep)) {
+                    appState.unlockedSteps.push(nextStep);
+                }
+                saveState();
+                renderStepSelector();
+            }
+
+            document.getElementById('resultStepLabel').textContent = `STEP ${appState.activeStep} 完了`;
+            document.getElementById('resultScoreText').textContent = `${sessionCorrect} / ${total}`;
+            document.getElementById('resultAccuracyText').textContent = `${pct}%`;
+
+            const goNextBtn = document.getElementById('goNextStepBtn');
+            const forceNextBtn = document.getElementById('forceNextStepBtn');
+
+            if (passed) {
+                document.getElementById('resultIcon').textContent = "🎉";
+                document.getElementById('resultHeadline').textContent = hasNextStep ? `Step ${nextStep} が解放されました！` : "全8ステップ完全制覇！";
+                document.getElementById('resultSubMessage').textContent = hasNextStep
+                    ? "素晴らしい成績です！この勢いで次のステップへ進みましょう。"
+                    : "英検2級＆英会話基礎の全ステップをクリアしました！";
+                if (hasNextStep) {
+                    goNextBtn.textContent = `次のステップ（Step ${nextStep}）へ進む`;
+                    goNextBtn.classList.remove('hidden');
+                    goNextBtn.onclick = () => switchToStep(nextStep);
+                } else {
+                    goNextBtn.classList.add('hidden');
+                }
+                forceNextBtn.classList.add('hidden');
+            } else {
+                document.getElementById('resultIcon').textContent = "💪";
+                document.getElementById('resultHeadline').textContent = "あともう少し！";
+                document.getElementById('resultSubMessage').textContent = "合格ラインは75%（12問中9問以上正解）です。間違えた問題を復習して再挑戦しましょう！";
+                goNextBtn.classList.add('hidden');
+                if (hasNextStep) {
+                    forceNextBtn.textContent = `（テスト用）次のステップ（Step ${nextStep}）へ進む`;
+                    forceNextBtn.classList.remove('hidden');
+                    forceNextBtn.onclick = () => {
+                        if (!appState.unlockedSteps.includes(nextStep)) {
+                            appState.unlockedSteps.push(nextStep);
+                            saveState();
+                        }
+                        switchToStep(nextStep);
+                    };
+                } else {
+                    forceNextBtn.classList.add('hidden');
+                }
+            }
+        }
+
+        function updateBookmarkIcon(qKey) {
+            const isWeak = appState.weakIds.includes(qKey);
+            const btn = document.getElementById('bookmarkBtn');
+            const icon = document.getElementById('bookmarkIcon');
+            if (isWeak) {
+                btn.classList.add('text-amber-500', 'bg-amber-50', 'dark:bg-amber-950/60');
+                btn.classList.remove('text-slate-400');
+                icon.setAttribute('fill', 'currentColor');
+            } else {
+                btn.classList.remove('text-amber-500', 'bg-amber-50', 'dark:bg-amber-950/60');
+                btn.classList.add('text-slate-400');
+                icon.setAttribute('fill', 'none');
+            }
+        }
+
+        function renderDashboard() {
+            document.getElementById('statTotalAnswered').textContent = appState.totalAnswered;
+            const acc = appState.totalAnswered > 0 ? Math.round((appState.totalCorrect / appState.totalAnswered) * 100) : 0;
+            document.getElementById('statAccuracy').textContent = `${acc}%`;
+            document.getElementById('statWeakCount').textContent = appState.weakIds.length;
+
+            const list = document.getElementById('roadmapList');
+            list.innerHTML = "";
+            STEPS_META.forEach(meta => {
+                const isUnlocked = appState.unlockedSteps.includes(meta.step);
+                const best = appState.bestScores[meta.step];
+                const qCount = allQuestions.filter(q => q.step === meta.step).length;
+
+                const row = document.createElement('div');
+                row.className = "p-3 rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 flex items-center justify-between gap-2";
+                row.innerHTML = `
+                    <div class="min-w-0">
+                        <div class="flex items-center gap-1.5">
+                            <span class="text-[11px] font-bold ${isUnlocked ? 'text-indigo-500' : 'text-slate-400'}">STEP ${meta.step}</span>
+                            <span class="text-[10px] px-1.5 py-0.5 rounded bg-slate-200 dark:bg-slate-800 text-slate-600 dark:text-slate-400">${qCount}問</span>
+                        </div>
+                        <p class="text-xs font-semibold text-slate-800 dark:text-slate-200 truncate mt-0.5">${meta.title}</p>
+                    </div>
+                    <span class="shrink-0 text-xs font-bold ${best >= 9 ? 'text-emerald-500' : 'text-slate-500'}">
+                        ${best !== undefined ? `${best}/12` : (isUnlocked ? "挑戦可" : "🔒")}
+                    </span>
+                `;
+                list.appendChild(row);
+            });
+        }
+
+        function renderAiStepDropdown() {
+            const sel = document.getElementById('aiTargetStepSelect');
+            sel.innerHTML = "";
+            let defaultSelected = 3;
+            STEPS_META.forEach(meta => {
+                const count = allQuestions.filter(q => q.step === meta.step).length;
+                const opt = document.createElement('option');
+                opt.value = meta.step;
+                opt.textContent = `Step ${meta.step}: ${meta.title} (${count}問)`;
+                sel.appendChild(opt);
+            });
+            // 空の最初のステップをデフォルト選択
+            const firstEmpty = STEPS_META.find(m => allQuestions.filter(q => q.step === m.step).length === 0);
+            sel.value = firstEmpty ? firstEmpty.step : defaultSelected;
+            document.getElementById('totalQuestionsCount').textContent = allQuestions.length;
+        }
+
+        /**
+         * ============================================================================
+         * 5. 音声読み上げ（Web Speech API）
+         * ============================================================================
+         */
+        function speakCurrent(rate = 1.0) {
+            if (!('speechSynthesis' in window) || !currentStepQuestions[quizIndex]) {
+                showToast("音声読み上げに対応していません", "rose");
+                return;
+            }
+            window.speechSynthesis.cancel();
+            const q = currentStepQuestions[quizIndex];
+            const cleanAns = q.choices[q.answerIndex].replace(/\s*\/\s*/g, ' ');
+            const fullText = q.question.replace(/___/g, cleanAns);
+            const utt = new SpeechSynthesisUtterance(fullText);
+            utt.lang = 'en-US';
+            utt.rate = rate;
+            window.speechSynthesis.speak(utt);
+        }
+
+        /**
+         * ============================================================================
+         * 6. Gemini API 問題自動生成
+         * ============================================================================
+         */
+        async function generateQuestionsWithAI() {
+            const apiKey = document.getElementById('apiKeyInput').value.trim();
+            const statusBox = document.getElementById('aiStatusBox');
+            statusBox.classList.add('hidden');
+
+            if (!apiKey) {
+                showToast("先にGemini APIキーを入力・保存してください", "amber");
+                return;
+            }
+
+            const modelSel = document.getElementById('modelSelect').value;
+            const model = modelSel === "custom" ? document.getElementById('customModelInput').value.trim() : modelSel;
+            if (!model) {
+                showToast("モデル名を入力してください", "amber");
+                return;
+            }
+
+            const targetStep = parseInt(document.getElementById('aiTargetStepSelect').value, 10);
+            const meta = STEPS_META.find(m => m.step === targetStep);
+
+            // UIローディング状態
+            const btn = document.getElementById('generateAiQuestionsBtn');
+            const spinner = document.getElementById('aiBtnSpinner');
+            const btnText = document.getElementById('aiBtnText');
+            btn.disabled = true;
+            spinner.classList.remove('hidden');
+            btnText.textContent = `Step ${targetStep} の12問を生成中...`;
+
+            const prompt = `あなたは英検2級と実践英会話の文法講師です。
+対象レベル：Duolingoスコア70（B1中盤）から英検2級・英会話基礎を目指す日本人学習者。
+以下のテーマで4択英文法問題をちょうど12問作成し、厳密にJSON配列のみを返してください。
+
+テーマ: Step ${targetStep}「${meta.title}」
+
+各要素の必須キー:
+- step: ${targetStep} (数値)
+- category: 短い日本語タグ（例: "助動詞+完了形"）
+- question: 空欄を "___" で示した自然な英語例文（1文）
+- hint: 日本語訳
+- choices: 4つの選択肢の文字列配列
+- answerIndex: 正解のインデックス（0〜3の数値）
+- explanation: なぜその形になるのか（日本語でわかりやすく理屈を説明）
+- comparison: 混同しやすい別表現との対比（日本語）
+- conversationTip: 実際の英会話でどんな場面で使うかのワンポイント（日本語）`;
+
+            try {
+                const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(apiKey)}`;
+                const res = await fetch(url, {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({
+                        contents: [{ parts: [{ text: prompt }] }],
+                        generationConfig: { responseMimeType: "application/json" }
+                    })
+                });
+
+                if (!res.ok) {
+                    const errText = await res.text();
+                    throw new Error(`HTTP ${res.status}: ${errText.slice(0, 180)}`);
+                }
+
+                const data = await res.json();
+                const rawText = data?.candidates?.[0]?.content?.parts?.[0]?.text;
+                if (!rawText) throw new Error("AIからの応答が空でした。");
+
+                const parsed = JSON.parse(rawText);
+                if (!Array.isArray(parsed) || parsed.length === 0) {
+                    throw new Error("JSON配列形式ではありませんでした。");
+                }
+
+                // 既存の対象ステップ問題を差し替えて保存
+                allQuestions = allQuestions.filter(q => q.step !== targetStep);
+                const normalized = parsed.map(item => ({
+                    step: targetStep,
+                    category: item.category || "文法",
+                    question: item.question,
+                    hint: item.hint || "",
+                    choices: item.choices,
+                    answerIndex: Number(item.answerIndex) || 0,
+                    explanation: item.explanation || "",
+                    comparison: item.comparison || "",
+                    conversationTip: item.conversationTip || ""
+                }));
+                allQuestions = [...allQuestions, ...normalized];
+                saveQuestions();
+
+                // 対象ステップを解放
+                if (!appState.unlockedSteps.includes(targetStep)) {
+                    appState.unlockedSteps.push(targetStep);
+                    saveState();
+                }
+
+                renderAiStepDropdown();
+                renderStepSelector();
+
+                statusBox.className = "p-3 rounded-xl text-xs leading-relaxed bg-emerald-50 dark:bg-emerald-950/60 border border-emerald-200 dark:border-emerald-800 text-emerald-700 dark:text-emerald-300";
+                statusBox.textContent = `✓ Step ${targetStep} の ${normalized.length} 問を生成・保存しました！「演習する」タブから挑戦できます。`;
+                statusBox.classList.remove('hidden');
+                showToast(`Step ${targetStep} の12問を生成しました！`, "indigo");
+            } catch (err) {
+                statusBox.className = "p-3 rounded-xl text-xs leading-relaxed bg-rose-50 dark:bg-rose-950/60 border border-rose-200 dark:border-rose-800 text-rose-700 dark:text-rose-300";
+                statusBox.textContent = `生成エラー: ${err.message}（APIキーやモデル名、ネットワーク接続を確認してください）`;
+                statusBox.classList.remove('hidden');
+            } finally {
+                btn.disabled = false;
+                spinner.classList.add('hidden');
+                btnText.textContent = "選択中のステップの12問をAI生成";
+            }
+        }
+
+        /**
+         * ============================================================================
+         * 7. イベントリスナー設定
+         * ============================================================================
+         */
+        function setupListeners() {
+            // テーマ切替
+            document.getElementById('themeToggleBtn').addEventListener('click', () => {
+                const isDark = document.documentElement.classList.toggle('dark');
+                SafeStorage.set(STORAGE_KEYS.THEME, isDark ? 'dark' : 'light');
+                document.getElementById('sunIcon').classList.toggle('hidden', !isDark);
+                document.getElementById('moonIcon').classList.toggle('hidden', isDark);
+            });
+
+            // ボトムナビゲーション切替
+            document.querySelectorAll('.nav-btn').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    const target = btn.dataset.target;
+                    document.querySelectorAll('.nav-btn').forEach(b => {
+                        b.classList.remove('active', 'text-indigo-600', 'dark:text-indigo-400', 'font-bold');
+                        b.classList.add('text-slate-400', 'dark:text-slate-500', 'font-medium');
+                    });
+                    btn.classList.add('active', 'text-indigo-600', 'dark:text-indigo-400', 'font-bold');
+                    btn.classList.remove('text-slate-400', 'dark:text-slate-500', 'font-medium');
+
+                    ['view-practice', 'view-dashboard', 'view-data'].forEach(id => {
+                        document.getElementById(id).classList.toggle('hidden', id !== target);
+                    });
+
+                    if (target === 'view-dashboard') renderDashboard();
+                    if (target === 'view-data') renderAiStepDropdown();
+                    if (target === 'view-practice') {
+                        renderStepSelector();
+                        buildCurrentStepList();
+                        renderQuizView();
+                    }
+                });
+            });
+
+            // ヒント表示トグル
+            document.getElementById('toggleHintBtn').addEventListener('click', () => {
+                const hintEl = document.getElementById('questionHint');
+                const hidden = hintEl.classList.toggle('hidden');
+                document.getElementById('hintBtnText').textContent = hidden ? "日本語訳（ヒント）を表示" : "日本語訳を隠す";
+            });
+
+            // 要復習のみトグル
+            document.getElementById('weakOnlyToggle').addEventListener('change', (e) => {
+                weakOnly = e.target.checked;
+                quizIndex = 0;
+                sessionCorrect = 0;
+                buildCurrentStepList();
+                if (weakOnly && currentStepQuestions.length === 0) {
+                    showToast("このステップに要復習問題はありません", "slate");
+                    weakOnly = false;
+                    e.target.checked = false;
+                    buildCurrentStepList();
+                }
+                renderQuizView();
+            });
+
+            // 音声・ブックマーク
+            document.getElementById('speakNormalBtn').addEventListener('click', () => speakCurrent(1.0));
+            document.getElementById('speakSlowBtn').addEventListener('click', () => speakCurrent(0.7));
+            document.getElementById('bookmarkBtn').addEventListener('click', () => {
+                const q = currentStepQuestions[quizIndex];
+                if (!q) return;
+                const key = getQuestionKey(q);
+                const idx = appState.weakIds.indexOf(key);
+                if (idx === -1) {
+                    appState.weakIds.push(key);
+                    showToast("要復習リストに追加しました", "amber");
+                } else {
+                    appState.weakIds.splice(idx, 1);
+                    showToast("要復習リストから解除しました", "slate");
+                }
+                saveState();
+                updateBookmarkIcon(key);
+                buildCurrentStepList();
+            });
+
+            // 次の問題へ
+            document.getElementById('nextQuestionBtn').addEventListener('click', () => {
+                quizIndex += 1;
+                renderQuizView();
+                document.getElementById('mainScroll').scrollTo({ top: 0, behavior: 'smooth' });
+            });
+
+            // リザルト画面：もう一度挑戦
+            document.getElementById('retryStepBtn').addEventListener('click', () => {
+                quizIndex = 0;
+                sessionCorrect = 0;
+                buildCurrentStepList();
+                renderQuizView();
+            });
+
+            // エンプティステートからAIタブへ
+            document.getElementById('jumpToAiTabBtn').addEventListener('click', () => {
+                document.querySelector('.nav-btn[data-target="view-data"]').click();
+                document.getElementById('aiTargetStepSelect').value = appState.activeStep;
+            });
+
+            // 全ステップ一括解放
+            document.getElementById('unlockAllStepsBtn').addEventListener('click', () => {
+                appState.unlockedSteps = [1, 2, 3, 4, 5, 6, 7, 8];
+                saveState();
+                renderStepSelector();
+                renderDashboard();
+                showToast("Step 1〜8 をすべて解放しました！", "indigo");
+            });
+
+            // APIキー関連
+            document.getElementById('toggleApiKeyVisBtn').addEventListener('click', () => {
+                const input = document.getElementById('apiKeyInput');
+                const isPass = input.type === "password";
+                input.type = isPass ? "text" : "password";
+                document.getElementById('toggleApiKeyVisBtn').textContent = isPass ? "隠す" : "表示";
+            });
+            document.getElementById('saveApiKeyBtn').addEventListener('click', () => {
+                const key = document.getElementById('apiKeyInput').value.trim();
+                SafeStorage.set(STORAGE_KEYS.API_KEY, key);
+                updateApiKeyBadge(key);
+                showToast(key ? "APIキーを保存しました" : "APIキーをクリアしました", "indigo");
+            });
+            document.getElementById('modelSelect').addEventListener('change', (e) => {
+                const isCustom = e.target.value === "custom";
+                document.getElementById('customModelInput').classList.toggle('hidden', !isCustom);
+                if (!isCustom) SafeStorage.set(STORAGE_KEYS.MODEL, e.target.value);
+            });
+            document.getElementById('customModelInput').addEventListener('change', (e) => {
+                SafeStorage.set(STORAGE_KEYS.MODEL, e.target.value.trim());
+            });
+            document.getElementById('generateAiQuestionsBtn').addEventListener('click', generateQuestionsWithAI);
+
+            // JSON管理
+            document.getElementById('copyJsonBtn').addEventListener('click', () => {
+                const ta = document.createElement('textarea');
+                ta.value = JSON.stringify(allQuestions, null, 2);
+                document.body.appendChild(ta);
+                ta.select();
+                try {
+                    document.execCommand('copy');
+                    showToast("JSONをコピーしました", "indigo");
+                } catch (e) {
+                    showToast("コピーに失敗しました", "rose");
+                }
+                document.body.removeChild(ta);
+            });
+            document.getElementById('downloadJsonBtn').addEventListener('click', () => {
+                const blob = new Blob([JSON.stringify(allQuestions, null, 2)], { type: "application/json" });
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = "grammar_core_v3.json";
+                a.click();
+                URL.revokeObjectURL(url);
+            });
+            document.getElementById('importJsonBtn').addEventListener('click', () => {
+                const raw = document.getElementById('jsonInputArea').value.trim();
+                if (!raw) return showToast("JSONを入力してください", "amber");
+                try {
+                    const parsed = JSON.parse(raw);
+                    if (!Array.isArray(parsed)) throw new Error("配列形式ではありません");
+                    allQuestions = [...allQuestions, ...parsed];
+                    saveQuestions();
+                    renderAiStepDropdown();
+                    renderStepSelector();
+                    document.getElementById('jsonInputArea').value = "";
+                    showToast(`${parsed.length}問を追加しました`, "indigo");
+                } catch (e) {
+                    showToast(`JSONエラー: ${e.message}`, "rose");
+                }
+            });
+
+            // 履歴リセット
+            document.getElementById('resetProgressBtn').addEventListener('click', () => {
+                document.getElementById('resetConfirmBox').classList.remove('hidden');
+            });
+            document.getElementById('confirmResetNo').addEventListener('click', () => {
+                document.getElementById('resetConfirmBox').classList.add('hidden');
+            });
+            document.getElementById('confirmResetYes').addEventListener('click', () => {
+                appState = { activeStep: 1, unlockedSteps: [1], bestScores: {}, totalAnswered: 0, totalCorrect: 0, weakIds: [] };
+                saveState();
+                document.getElementById('resetConfirmBox').classList.add('hidden');
+                switchToStep(1);
+                renderDashboard();
+                showToast("学習履歴をリセットしました", "indigo");
+            });
+        }
+
+        function showToast(msg, color = "indigo") {
+            const container = document.getElementById('toastContainer');
+            const el = document.createElement('div');
+            const colors = {
+                indigo: "bg-indigo-600 text-white",
+                amber: "bg-amber-600 text-white",
+                rose: "bg-rose-600 text-white",
+                slate: "bg-slate-700 text-white"
+            };
+            el.className = `${colors[color] || colors.indigo} px-4 py-2.5 rounded-xl shadow-lg text-xs font-bold text-center animate-slide-up`;
+            el.textContent = msg;
+            container.appendChild(el);
+            setTimeout(() => { el.style.opacity = "0"; setTimeout(() => el.remove(), 300); }, 2500);
+        }
+
+        window.addEventListener('DOMContentLoaded', () => {
+            loadAll();
+            setupListeners();
+            renderStepSelector();
+            buildCurrentStepList();
+            renderQuizView();
+            renderAiStepDropdown();
+        });
+    </script>
+</body>
+</html>
